@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide d'accueil – Techniciens</title>
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guide Accueil">
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --text:#1d2733; --muted:#5b6775; --border:#d9dee4;
+    --brand:#0b6e4f; --brand-2:#e6f3ee;
+    --ok:#0b6e4f; --ok-bg:#e6f3ee;
+    --warn:#a35a00; --warn-bg:#fff3e0;
+    --stop:#b3261e; --stop-bg:#fdeceb;
+    --info:#1f5fa8; --info-bg:#e8f0fb;
+    --p1:#b3261e; --p2:#c26a00; --p3:#1f5fa8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.45}
+  header{z-index:6 !important;background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+  header .pl{display:inline-block;background:#fff;color:var(--brand);font-weight:800;font-size:15px;letter-spacing:.03em;
+    padding:3px 9px;border-radius:7px;margin-right:6px;vertical-align:middle}
+  .onglets{display:flex;gap:6px;padding:8px 14px 0;background:#e7efeb;border-bottom:2px solid var(--brand);position:relative;z-index:5}
+  .onglet{flex:1;max-width:260px;padding:10px 14px;font-size:17px;font-weight:700;color:var(--brand);background:#fff;
+    border:2px solid var(--brand);border-bottom:none;border-radius:10px 10px 0 0;cursor:pointer;opacity:.75}
+  .onglet.actif{background:var(--brand);color:#fff;opacity:1}
+  header h1{font-size:20px;margin:0;flex:1}
+  header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:8px 14px;font-size:16px;cursor:pointer}
+  .legend{background:#fff;border-bottom:1px solid var(--border);padding:8px 20px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  main{max-width:760px;margin:20px auto;padding:0 14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:16px}
+  .step{color:var(--muted);font-size:15px;margin-bottom:6px}
+  h2{margin:0 0 10px;font-size:23px}
+  h3.section{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 10px}
+  .help{color:var(--muted);margin:0 0 16px}
+  .note{display:flex;gap:14px;align-items:center;background:#eaf2fd;border:2px solid #1f5fa8;border-left-width:10px;border-radius:12px;padding:14px 16px;font-size:18px;font-weight:600;color:#123f8c;margin:0 0 18px;box-shadow:0 2px 6px rgba(31,95,168,.15)}
+  .note svg{flex:none;width:52px;height:52px}
+  .note-ico{font-size:34px;flex:none}
+  .note-t{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#1f5fa8;margin-bottom:2px}
+  .fenetres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:640px){.fenetres{grid-template-columns:1fr}}
+  .fen{background:#fff;border:2px solid var(--ok);border-radius:12px;padding:12px 14px}
+  .fen.tel{border-color:var(--info);background:#f3f7fd}
+  .fen.tel h3{color:var(--info)}
+  .cases{display:grid;gap:8px;margin:0 0 18px}
+  .cases label{display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:#fff}
+  .cases input{width:24px;height:24px;flex:none;accent-color:var(--stop)}
+  .cases label:has(input:checked){border-color:var(--stop);background:var(--stop-bg);font-weight:600}
+  .zone-date{margin-top:14px;padding:14px;border:2px solid var(--brand);border-radius:12px;background:#fff;display:grid;gap:10px}
+  .zone-date[hidden]{display:none}
+  .zone-date input{font-size:19px;padding:10px 12px;border:2px solid #9aa5b1;border-radius:10px;max-width:260px}
+  .zone-date input.erreur{border-color:var(--stop)}
+  .zone-date .nav{margin-top:0}
+  .fen-intro{margin:14px 0 0;font-weight:700;color:var(--muted);font-size:16px}
+  .fen h3{margin:0 0 4px;font-size:18px;color:var(--ok)}
+  .fen .sous{font-size:15px;color:var(--muted);font-weight:600}
+  .fen .actions{margin-top:8px;font-size:17px}
+  .badge.big{font-size:18px;padding:8px 16px;margin-bottom:6px}
+  ul.list{margin:0 0 18px;padding-left:22px}
+  ul.list li{margin:4px 0}
+  .options{display:grid;gap:12px}
+  .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:16px 18px;font-size:19px;font-weight:600;color:var(--brand);border-radius:12px;border:2px solid var(--brand);background:var(--brand-2);cursor:pointer;box-shadow:0 2px 0 rgba(11,110,79,.25)}
+  .opt::after{content:"›";font-size:28px;line-height:1}
+  .opt:hover,.opt:focus-visible{background:var(--brand);color:#fff;outline:none}
+  .opt .lbl{flex:1}
+  .opt.grey{color:var(--text);border-color:#9aa5b1;background:#eef1f4;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .opt.grey:hover,.opt.grey:focus-visible{background:#5b6775;color:#fff}
+  .opt.red{color:var(--stop);border-color:var(--stop);background:var(--stop-bg);box-shadow:0 2px 0 rgba(179,38,30,.2)}
+  .opt.red:hover,.opt.red:focus-visible{background:var(--stop);color:#fff}
+  .pbadge{flex:none;font-size:14px;font-weight:700;color:#fff;border-radius:999px;padding:3px 10px}
+  .pbadge.P1{background:var(--p1)} .pbadge.P2{background:var(--p2)} .pbadge.P3{background:var(--p3)} .pbadge.NA{background:#8a949e}
+  .search{width:100%;font-size:19px;padding:14px 16px;border-radius:12px;border:2px solid #9aa5b1;margin-bottom:6px}
+  .search:focus{outline:none;border-color:var(--brand)}
+  .small{font-size:14px;color:var(--muted);font-weight:400;display:block}
+  .result{border-left:8px solid}
+  .result.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .result.warn{border-color:var(--warn);background:var(--warn-bg)}
+  .result.stop{border-color:var(--stop);background:var(--stop-bg)}
+  .result.info{border-color:var(--info);background:var(--info-bg)}
+  .badge{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#fff;margin-bottom:10px}
+  .ok .badge{background:var(--ok)} .warn .badge{background:var(--warn)} .stop .badge{background:var(--stop)} .info .badge{background:var(--info)}
+  .facts{background:#fff;border:1px solid var(--border);border-radius:10px;padding:4px 16px;margin:14px 0}
+  .facts div{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f4;font-size:17px}
+  .facts div:last-child{border-bottom:0}
+  .facts b{min-width:150px;color:var(--muted);font-weight:600}
+  .actions{list-style:disc;padding-left:26px;margin:14px 0 0}
+  .actions li{margin:8px 0;padding-left:4px}
+  .nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{padding:10px 16px;font-size:16px;font-weight:600;color:var(--text);border-radius:8px;border:2px solid #9aa5b1;background:#eef1f4;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .recap{margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:16px}
+  .recap h4{margin:0 0 6px;font-size:15px;color:var(--muted)}
+  .recap ol{margin:0;padding-left:20px}
+  .empty{color:var(--muted);padding:8px 2px}
+  .version{display:inline-block;margin-top:6px;font-weight:600}
+  /* Hot-dog mascotte */
+  #hotdog{position:fixed;left:0;bottom:6px;width:100%;height:104px;pointer-events:none;z-index:20;overflow:hidden}
+  #hotdog.cache{display:none}
+  .hd-marche{position:absolute;bottom:0;display:flex;align-items:flex-end;gap:6px;animation:hd-traverse 26s linear infinite}
+  .ch-nom{transform-box:fill-box;transform-origin:center;animation:hd-contre 26s linear infinite}
+  @keyframes hd-contre{0%,49.99%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+  .ch-corps{animation:hd-rebond .6s ease-in-out infinite;animation-delay:.15s}
+  .ch-patte{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .6s ease-in-out infinite alternate}
+  .ch-patte.p2{animation-direction:alternate-reverse}
+  .ch-queue{transform-box:fill-box;transform-origin:50% 0;animation:hd-salut .8s ease-in-out infinite alternate}
+  /* Hiéroglyphes sur les côtés */
+  .hiero{position:fixed;top:0;bottom:0;width:46px;z-index:0;pointer-events:none;overflow:hidden;
+    font-family:"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic",sans-serif;font-size:30px;line-height:1.35;
+    color:#b8862b;opacity:.55;text-align:center;word-break:break-all;padding-top:8px;
+    background:linear-gradient(90deg,#f6e7c1,#efd9a2);border-color:#c9a14a;border-style:double;border-width:0}
+  .hiero.gauche{left:0;border-right-width:4px}
+  .hiero.droite{right:0;border-left-width:4px}
+  main{position:relative;z-index:1}
+  @media (max-width:860px){.hiero{width:14px;font-size:11px;opacity:.6}}
+  .hd-corps{animation:hd-rebond .5s ease-in-out infinite;transform-origin:60px 80px}
+  .hd-jambe{transform-box:fill-box;transform-origin:50% 0;animation:hd-pas .5s ease-in-out infinite alternate}
+  .hd-jambe.j2{animation-direction:alternate-reverse}
+  .hd-bras{transform-box:fill-box;transform-origin:0 100%;animation:hd-salut 1s ease-in-out infinite alternate}
+  @keyframes hd-traverse{0%{left:-240px;transform:scaleX(1)}49.99%{left:calc(100% + 10px);transform:scaleX(1)}
+    50%{left:calc(100% + 10px);transform:scaleX(-1)}100%{left:-240px;transform:scaleX(-1)}}
+  @keyframes hd-rebond{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes hd-pas{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+  @keyframes hd-salut{from{transform:rotate(-10deg)}to{transform:rotate(25deg)}}
+  @media (prefers-reduced-motion:reduce){.hd-marche{left:10px;animation:none}.hd-corps,.hd-jambe,.hd-bras,.ch-corps,.ch-patte,.ch-queue,.ch-nom{animation:none}}
+  .qdn-lien{color:var(--brand);font-weight:700;text-decoration:none}
+  .qdn-lien:hover{text-decoration:underline}
+  .qdn-point{display:inline-block;margin-left:6px;background:var(--stop);color:#fff;font-size:11px;font-weight:700;
+    padding:2px 7px;border-radius:999px;vertical-align:middle;text-transform:uppercase}
+  .qdn-point[hidden]{display:none}
+  .suggestion-btn{display:inline-block;margin-top:10px;background:#fff;border:2px solid var(--brand);color:var(--brand);
+    border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;text-decoration:none}
+  .suggestion-btn:hover{background:var(--brand);color:#fff}
+  .hotdog-btn{margin-top:8px;background:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);cursor:pointer}
+  .disclaimer{margin-bottom:90px !important;}
+  .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="pl">PL 67</span> Guide d'accueil – Techniciens</h1>
+  <button id="homeBtn" type="button">Accueil</button>
+</header>
+<nav class="onglets">
+  <button type="button" id="ongletPL" class="onglet actif">Conditions PL 67</button>
+  <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
+</nav>
+<div class="legend" id="legende">
+  <span><span class="pbadge P1">P1</span> Le jour même</span>
+  <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
+  <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
+</div>
+<div class="hiero gauche" aria-hidden="true"></div>
+<div class="hiero droite" aria-hidden="true"></div>
+<main id="app"></main>
+<p class="disclaimer">Outil de triage interne (PL67). Il ne remplace pas le jugement du pharmacien.<br><span class="version">Version du <span id="version"></span></span>
+  · <a href="#" id="quoiDeNeuf" class="qdn-lien">✨ Quoi de neuf ?<span id="qdnPoint" class="qdn-point" hidden>Nouveau</span></a>
+  <br><a id="suggestion" class="suggestion-btn" href="#">💬 Suggérer une amélioration</a>
+  <br><button type="button" id="hotdogBtn" class="hotdog-btn"></button></p>
+<!-- Mascotte : hot-dog qui se promène (ne bloque jamais les clics) -->
+<div id="hotdog" aria-hidden="true">
+  <div class="hd-marche">
+    <svg class="chameau" viewBox="0 -14 140 124" width="112" height="99">
+      <!-- Bobby le chameau : son nom au-dessus de la tête -->
+      <g class="ch-nom"><rect x="100" y="-13" width="38" height="14" rx="7" fill="#fff" stroke="#b8862b"/>
+        <text x="119" y="-3" text-anchor="middle" font-size="10" font-weight="700" fill="#8a5f2c" font-family="system-ui,sans-serif">Bobby</text></g>
+      <g class="ch-corps">
+        <!-- pattes -->
+        <g class="ch-patte p1"><rect x="34" y="62" width="7" height="38" rx="3" fill="#b9874a"/></g>
+        <g class="ch-patte p2"><rect x="46" y="62" width="7" height="38" rx="3" fill="#a87a40"/></g>
+        <g class="ch-patte p1"><rect x="84" y="62" width="7" height="38" rx="3" fill="#b9874a"/></g>
+        <g class="ch-patte p2"><rect x="96" y="62" width="7" height="38" rx="3" fill="#a87a40"/></g>
+        <!-- queue -->
+        <path class="ch-queue" d="M24 50 q-10 6 -8 20" stroke="#8a5f2c" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- corps + bosses -->
+        <ellipse cx="68" cy="56" rx="46" ry="16" fill="#d4a15c"/>
+        <path d="M36 50 Q48 18 62 46 Q74 16 92 48 Z" fill="#d4a15c"/>
+        <!-- selle -->
+        <path d="M52 44 q10 -6 20 0 l-2 10 q-8 3 -16 0 z" fill="#c0392b"/>
+        <path d="M54 50 h14" stroke="#f4d03f" stroke-width="2"/>
+        <!-- cou + tête -->
+        <path d="M104 52 Q116 40 112 18" stroke="#d4a15c" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <ellipse cx="121" cy="16" rx="14" ry="8" fill="#d4a15c"/>
+        <ellipse cx="111" cy="9" rx="3" ry="5" fill="#b9874a"/>
+        <circle cx="122" cy="13" r="2.6" fill="#222"/>
+        <path d="M128 21 q4 2 6 -1" stroke="#6b4420" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <svg viewBox="0 0 120 90" width="96" height="72">
+      <g class="hd-corps">
+        <!-- jambes -->
+        <g class="hd-jambe j1"><rect x="38" y="58" width="6" height="22" rx="3" fill="#7a4a1e"/><ellipse cx="44" cy="81" rx="8" ry="4" fill="#3b2410"/></g>
+        <g class="hd-jambe j2"><rect x="74" y="58" width="6" height="22" rx="3" fill="#7a4a1e"/><ellipse cx="80" cy="81" rx="8" ry="4" fill="#3b2410"/></g>
+        <!-- pain arrière -->
+        <path d="M10 42 Q60 22 110 42 L110 52 Q60 40 10 52 Z" fill="#e3a857"/>
+        <!-- saucisse -->
+        <rect x="4" y="36" width="112" height="20" rx="10" fill="#c0392b"/>
+        <path d="M14 42 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" stroke="#f4d03f" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- pain avant -->
+        <path d="M8 50 Q60 74 112 50 L112 56 Q60 80 8 56 Z" fill="#f0c27b"/>
+        <!-- visage -->
+        <circle cx="94" cy="45" r="5" fill="#fff"/><circle cx="95.5" cy="45" r="2.5" fill="#222"/>
+        <circle cx="82" cy="45" r="5" fill="#fff"/><circle cx="83.5" cy="45" r="2.5" fill="#222"/>
+        <path d="M84 53 q5 5 10 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- bras qui salue -->
+        <path class="hd-bras" d="M100 52 q10 -2 14 -12" stroke="#7a4a1e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   DONNÉES — tableau PL67
+   Format d'une condition : [nom, priorité, patient sur place, options]
+     priorité         : "P1" | "P2" | "P3" | null (non précisée)
+     patient sur place : "O" (oui) | "N" (non / sur rendez-vous)
+     options :
+       si    : exception qui fait passer le patient « sur place »
+               (voir EXCEPTIONS plus bas)
+       inf   : "oui"   -> RDV avec l'infirmière
+               "suivi" -> RDV infirmière si un suivi est en cours
+               "si_possible" -> RDV infirmière, sinon sur place
+       suivi : délai du prochain suivi
+       delai : délai idéal (ex. voyage)
+       darwin: (non utilisé pour le moment)
+       arbre : questions sur mesure (ex. infection urinaire)
+   ===================================================================== */
+// Date de la version : à changer à chaque mise à jour du guide
+const VERSION = "4 décembre 2026";
+
+/* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
+const NOUVEAUTES = [
+  { date: "4 décembre 2026", items: [
+    "Première version du guide d'accueil pour notre pharmacie."
+  ]}
+];
+const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Dans 3 à 5 jours" };
+
+const EXCEPTIONS = {
+  rx_due: "La prescription (Rx) est-elle due aujourd'hui ?",
+  rx_due_urgent: "Situation urgente (hypoglycémies ++ ou hyperglycémies ++) OU prescription (Rx) due aujourd'hui ?",
+  mvl: "Un conseil sur un médicament en vente libre (MVL) suffit-il au patient ?",
+};
+
+const AJUST = { si: "rx_due", inf: "suivi" };
+
+const CATEGORIES = [
+  { nom: "Ajout Rx ou substitution Rx non tolérée",
+    note: "Panier bleu pâle dans la chute pour le lendemain.", panier: "#9cc8f0",
+    pre: "mdf",
+    conds: [
+      ["Diabète diagnostiqué", "P3", "N"],
+      ["Dyslipidémie (cholestérol) diagnostiquée", "P3", "N"],
+      ["HTA diagnostiquée", "P3", "N"],
+      ["Migraine diagnostiquée et sous traitement de triptan (ajout prophylaxie 1re ligne)", "P3", "N"]
+    ]},
+  { nom: "Ajustement Rx",
+    note: "Panier bleu foncé avec délai idem aux « passeras » – proposer SNP ou appeler lorsque prêt.", panier: "#123f8c",
+    conds: [
+      ["Ajustement Rx diabète", "P3", "N", { ...AJUST, si: "rx_due_urgent" }],
+      ["Ajustement Rx dépression / anxiété", "P3", "N", AJUST],
+      ["Ajustement Rx douleur chronique (ex. Lyrica)", "P3", "N", AJUST],
+      ["Ajustement Rx dyslipidémie", "P3", "N", AJUST],
+      ["Ajustement Rx HTA", "P3", "N", AJUST],
+      ["Ajustement Rx hypothyroïdie (Synthroid)", "P3", "N", AJUST],
+      ["Ajustement Rx migraine", "P3", "N", AJUST],
+      ["Ajustement Rx TDAH", "P3", "N", AJUST]
+    ]},
+  { nom: "Allergie", conds: [
+      ["EpiPen et Neffy (si allergie au dossier documentée, excluant administration urgente)", "P1", "O", { maj: "Mettre à jour le dossier (inscrire la nature de l'allergie pour laquelle le patient a besoin d'EpiPen / Neffy)" }]
+    ]},
+  { nom: "Bouche", conds: [
+      ["Aphtes buccaux (ulcère)", "P1", "O"],
+      ["Herpès labial (feu sauvage)", "P1", "O"],
+      ["Infection oro-pharyngée (muguet)", "P1", "O"]
+    ]},
+  { nom: "Contraception", conds: [
+      ["Contraception hormonale (prescrire 1 an si patiente < 21 ans, sinon 6 mois)", "P3", "N"],
+      ["Contraception orale d'urgence (COU)", "P1", "O"]
+    ]},
+  { nom: "Douleur", conds: [
+      ["Douleur légère à modérée", "P1", "O"],
+      ["Dysménorrhée (douleur menstruelle)", "P1", "O"]
+    ]},
+  { nom: "Gastro-intestinal", conds: [
+      ["Constipation", "P1", "O"],
+      ["Cytoprotection", "P2", "N"],
+      ["Dyspepsie (brûlure d'estomac et reflux)", "P1", "O"],
+      ["Enseignement colonoscopie", "P3", "N", { inf: "si_possible", empego: false }],
+      ["Hémorroïdes", "P1", "O"],
+      ["Nausées / vomissements de grossesse", "P1", "O"],
+      ["Nausées (si mal des transports : annexe II) / vomissements / diarrhées", "P1", "O"],
+      ["Oxyurose (vers)", "P1", "N", { maj: "Mettre à jour le dossier et le poids de tous les membres de la famille",
+        empego: "Envoyer le formulaire Empego au patient s'il est d'accord (à une seule personne)" }]
+    ]},
+  { nom: "Génital", conds: [
+      ["ITSS (partenaire asymptomatique)", "P1", "N", { confirme: "Le patient est-il un partenaire asymptomatique (aucun symptôme) ?",
+        refus: { badge: "Référer", titre: "Référer à un médecin, une infirmière spécialisée ou une clinique de santé sexuelle",
+          actions: ["Seuls les partenaires asymptomatiques sont pris en charge à la pharmacie"] } }],
+      ["Vaginite à levure", "P1", "O"],
+      ["Vaginose si condition connue et déjà traitée il y a moins de 2 ans", "P1", "O", { exclusion: {
+        question: "Avez-vous un nouveau partenaire depuis moins de 3 à 6 mois ?", aide: "Question à poser à la patiente.",
+        res: { badge: "Consulter un médecin", actions: ["Nouveau partenaire depuis moins de 3 à 6 mois : diriger la patiente vers un médecin"] } } }]
+    ]},
+  { nom: "Gorge", conds: [
+      ["Streptocoque groupe A (traitement et gestion de la douleur)", "P2", "N", { inf: "oui", titreInf: "Prendre un rendez-vous avec l'infirmière pour dépistage", rdvTexte: "Donner un rendez-vous avec l'infirmière et aviser des frais",
+        extra: "Le pharmacien peut conseiller sur place pour la douleur (MVL)" }]
+    ]},
+  { nom: "Infection voies respiratoires supérieures", conds: [
+      ["Influenza et COVID (traitement)", "P1", "O"],
+      ["Rhume (MVL)", "P1", "O"]
+    ]},
+  { nom: "Nez", conds: [
+      ["Rhinite allergique (cortico inhalé et ipratropium)", "P2", "N"]
+    ]},
+  { nom: "Œil", conds: [
+      ["Conjonctivite allergique", "P2", "N"],
+      ["Conjonctivite bactérienne", "P1", "O"]
+    ]},
+  { nom: "Oreille", conds: [
+      ["Irrigation de l'oreille", "P3", "N", { inf: "oui", empego: false }],
+      ["Otite externe (ex. otite du baigneur)", "P1", "O"]
+    ]},
+  { nom: "Peau", conds: [
+      ["Acné mineure", "P3", "N", { si: "mvl" }],
+      ["Candidose cutanée", "P2", "N", { si: "mvl" }],
+      ["Dermatite atopique (ex. eczéma)", "P2", "N", { si: "mvl" }],
+      ["Dermatite de contact (ex. timbres cutanés)", "P2", "N", { si: "mvl" }],
+      ["Dermatite séborrhéique", "P2", "N", { si: "mvl" }],
+      ["Érythème fessier", "P1", "O"],
+      ["Infection cutanée mineure (ex. impétigo, panaris)", "P2", "N", { si: "mvl" }],
+      ["Morsure de chat (prophylaxie)", "P1", "O", { urgence: { question: "La morsure date-t-elle de plus de 24 heures ?", oui: "Plus de 24 heures", non: "Moins de 24 heures" } }],
+      ["Mycose des plis (intertrigo)", "P2", "N", { si: "mvl" }],
+      ["Prophylaxie maladie de Lyme", "P1", "O"],
+      ["Onychomycose déjà diagnostiquée (infection fongique de l'ongle)", "P3", "N"],
+      ["Zona (traitement et soulagement de la douleur)", "P1", "O"],
+      ["Cellulite post-piqûre d'insecte (guêpe)", "P1", "N", { deuxFen: true }]
+    ]},
+  { nom: "Tabac", conds: [
+      ["Cessation tabagique", "P3", "N", { deuxFen: true }]
+    ]},
+  { nom: "Urinaire", conds: [
+      ["Infection urinaire", "P1", "O", { arbre: "infection_urinaire" }]
+    ]},
+  { nom: "Vitamines", conds: [
+      ["Calcium et vitamine D", "P3", "N", { deuxFen: true }],
+      ["Supplément vitaminique périnatal (ex. Materna)", "P3", "O"]
+    ]},
+  { nom: "Voyage", conds: [
+      ["Diarrhée du voyageur", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie mal des montagnes", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie paludisme (malaria)", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
+      ["Santé voyage complet", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }]
+    ]},
+  { nom: "Autres", conds: [
+      ["Pédiculose (poux)", "P1", "O"],
+      ["Prophylaxie antibiotique porteur de valve", "P1", "O"],
+      ["Prophylaxie post-exposition accidentelle VIH", "P1", "O"]
+    ]}
+];
+
+const NON_PRISES_EN_CHARGE = [
+  "Bronchite, pneumonie (prescrire antibiotique)",
+  "Cellulite (non liée à une piqûre d'insecte)",
+  "ITSS (traitement gonorrhée et chlamydia)",
+  "Otite moyenne (antibiotiques oraux)",
+  "Prophylaxie influenza",
+  "Sinusite (cortico nasal et traitement antibiotique)",
+  "Dysfonction érectile (prescrire 1er traitement : Viagra, Cialis, etc.)",
+  "Perte de poids, obésité (prescrire 1er traitement : Ozempic, Mounjaro, etc.)",
+  "Alopécie, perte de cheveux (prescrire 1er traitement : finastéride, minoxidil)"
+];
+
+/* MOTS-CLÉS pour la recherche ----------------------------------------
+   [partie du nom de la condition, "mots du quotidien que le patient peut dire"]
+   Pour ajouter des mots : les écrire dans la liste, séparés par des virgules. */
+const MOTS_CLES = [
+  ["Ajout Rx", ""],
+  ["diabète", "sucre, glycémie, insuline, metformine, hypoglycémie, hyperglycémie"],
+  ["Dyslipidémie", "cholestérol, statine, lipides, gras dans le sang"],
+  ["HTA", "pression, haute pression, tension, hypertension"],
+  ["Migraine", "mal de tête, céphalée, triptan"],
+  ["dépression", "déprime, stress, angoisse, antidépresseur, humeur, panique"],
+  ["douleur chronique", "lyrica, prégabaline, douleur nerveuse, fibromyalgie, neuropathie"],
+  ["hypothyroïdie", "thyroïde, synthroid, lévothyroxine, tsh"],
+  ["TDAH", "déficit d'attention, hyperactivité, concerta, vyvanse, ritalin"],
+  ["EpiPen", "allergie, anaphylaxie, auto-injecteur, épinéphrine, adrénaline, arachides, noix, abeille"],
+  ["Aphtes", "ulcère dans la bouche, plaie dans la bouche, bobo dans la bouche, lésion bouche"],
+  ["Herpès labial", "feu sauvage, bouton de fièvre, bouton sur la lèvre, lèvre"],
+  ["muguet", "candidose bouche, champignon bouche, langue blanche, plaques blanches"],
+  ["Contraception hormonale", "pilule, anovulant, contraceptif, timbre, anneau, stérilet"],
+  ["Contraception orale d'urgence", "pilule du lendemain, plan b, relation non protégée, condom brisé"],
+  ["Douleur légère", "mal, douleur, mal de dos, mal de tête, tylenol, advil, ibuprofène, acétaminophène, entorse"],
+  ["Dysménorrhée", "menstruations, règles, crampes menstruelles, mal de ventre"],
+  ["Constipation", "selles dures, pas capable d'aller à la selle, laxatif"],
+  ["Cytoprotection", "protection de l'estomac, anti-inflammatoire, ains, ulcère d'estomac"],
+  ["Dyspepsie", "brûlures d'estomac, reflux, acidité, rgo, indigestion"],
+  ["colonoscopie", "coloscopie, préparation, purgatif, examen de l'intestin"],
+  ["Hémorroïdes", "anus, fesses, saignement anal, démangeaisons anales"],
+  ["de grossesse", "enceinte, mal de cœur, vomissements"],
+  ["diarrhées", "gastro, mal de cœur, vomir, mal des transports, mal de mer, dramamine, mal de ventre"],
+  ["Oxyurose", "vers, démangeaisons anales, parasites, enfant"],
+  ["ITSS", "chlamydia, gonorrhée, mts, its, partenaire, infection transmise sexuellement"],
+  ["Vaginite", "infection vaginale, champignon, candidose vaginale, démangeaisons vaginales, pertes blanches"],
+  ["Vaginose", "infection vaginale, pertes, odeur, vaginose bactérienne"],
+  ["Streptocoque", "mal de gorge, pharyngite, amygdalite, strep"],
+  ["Influenza", "grippe, covid, fièvre, paxlovid, tamiflu, virus"],
+  ["Rhume", "mal de gorge, nez qui coule, congestion, nez bouché, toux, éternuements, virus"],
+  ["Rhinite allergique", "allergies saisonnières, pollen, rhume des foins, nez qui coule, éternuements, congestion"],
+  ["Conjonctivite allergique", "yeux rouges, yeux qui piquent, allergie aux yeux, œil"],
+  ["Conjonctivite bactérienne", "yeux rouges, œil collé, pus dans l'œil, infection de l'œil"],
+  ["Irrigation", "bouchon de cire, cérumen, oreille bouchée, lavage d'oreille"],
+  ["Otite externe", "oreille du baigneur, mal d'oreille, infection d'oreille, oreille qui coule"],
+  ["Acné", "boutons, points noirs, peau"],
+  ["Candidose cutanée", "champignon sur la peau, infection de la peau, rougeur dans les plis"],
+  ["Dermatite atopique", "eczéma, peau sèche, démangeaisons, plaques rouges"],
+  ["Dermatite de contact", "allergie de peau, réaction de peau, rougeur, irritation, rash"],
+  ["Dermatite séborrhéique", "pellicules, croûtes de lait, cuir chevelu, peau grasse"],
+  ["Érythème fessier", "fesses de bébé, irritation de couche, rougeur bébé"],
+  ["Infection cutanée", "infection de la peau, impétigo, panaris, plaie infectée, croûtes, bouton infecté, doigt infecté"],
+  ["Morsure de chat", "morsure, chat, animal"],
+  ["Mycose des plis", "champignon, plis, aine, sous les seins, rougeur"],
+  ["Lyme", "tique, morsure de tique, piqûre de tique"],
+  ["Onychomycose", "ongle, champignon d'ongle, ongle jaune, pied"],
+  ["Zona", "bardeaux, éruption douloureuse, cloques, varicelle"],
+  ["Cellulite post", "infection de la peau, piqûre, guêpe, abeille, insecte, rougeur, enflure"],
+  ["Cessation tabagique", "fumer, cigarette, arrêter de fumer, nicotine, timbres, champix, vapoteuse"],
+  ["Infection urinaire", "brûlure en urinant, pipi, cystite, vessie, envie fréquente d'uriner"],
+  ["Calcium", "os, ostéoporose, vitamine, supplément"],
+  ["périnatal", "grossesse, enceinte, vitamines prénatales, acide folique"],
+  ["Diarrhée du voyageur", "turista, diarrhée, vacances"],
+  ["mal des montagnes", "altitude, montagne"],
+  ["paludisme", "malaria, moustiques, sud, afrique"],
+  ["Santé voyage", "vaccins voyage, consultation voyage, vacances"],
+  ["Pédiculose", "poux, lentes, cheveux, école"],
+  ["valve", "dentiste, prothèse valvulaire, cœur, antibiotique avant le dentiste"],
+  ["VIH", "sida, exposition, piqûre d'aiguille, aiguille, relation à risque"],
+  // Conditions non prises en charge
+  ["Bronchite", "toux, poumons, crachats, infection pulmonaire"],
+  ["Cellulite (non liée", "infection de la peau, rougeur, enflure"],
+  ["gonorrhée", "chlamydia, mts, its"],
+  ["Otite moyenne", "mal d'oreille, infection d'oreille, otite, enfant"],
+  ["Prophylaxie influenza", "grippe, prévention"],
+  ["Sinusite", "sinus, nez bouché, mal de tête"],
+  ["Dysfonction érectile", "érection, impuissance, viagra, cialis, sildénafil, tadalafil, sexuel"],
+  ["Perte de poids", "maigrir, obésité, poids, ozempic, mounjaro, wegovy, sémaglutide, tirzépatide"],
+  ["Alopécie", "perte de cheveux, calvitie, chute de cheveux, cheveux, finastéride, minoxidil, rogaine"]
+];
+
+/* PROLONGATION ---------------------------------------------------------
+   Questionnaire de l'onglet « Prolongation ». Chaque question a un « court »
+   (texte utilisé dans le résumé copié). Les chemins pas encore définis mènent
+   à « Voir avec le pharmacien ». */
+const A_DEFINIR = { type: "resultat", niveau: "info", badge: "À définir", titre: "Voir avec le pharmacien",
+  actions: ["Cette situation n'est pas encore définie dans le guide"] };
+const PROLONGATION = {
+  depart: "chronique",
+  noeuds: {
+    chronique: { type: "question", court: "Maladie chronique", titre: "Est-ce une prolongation en lien avec une maladie chronique ?",
+      options: [{ texte: "Oui", suivant: "controle" }, { texte: "Non", suivant: "controle" }] },
+    controle: { type: "question", court: "Contrôlé / narcotique / benzo", titre: "Est-ce un médicament contrôlé, narcotique ou benzodiazépine ?",
+      aide: "Inclut les médicaments contrôlés qui ne sont ni narcotiques ni benzos (ex. Vyvanse, Concerta).",
+      options: [{ texte: "Oui", suivant: "rdv_controle" }, { texte: "Non", suivant: "rdv" }] },
+    // Médicament contrôlé : on documente seulement le rendez-vous, puis prolongation d'1 mois seulement
+    rdv_controle: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", date: "Date du rendez-vous :", suivant: "un_mois" }, { texte: "Non", suivant: "un_mois" }] },
+    un_mois: { type: "resultat", niveau: "warn", badge: "Prolongation – médicament contrôlé", titre: "Faire une prolongation d'1 mois seulement",
+      prolongation: "1 mois (médicament contrôlé)",
+      actions: ["Faire la prolongation d'1 mois seulement", "Copier le résumé et le coller en 34 dans le dossier patient"] },
+    rdv: { type: "question", court: "Rendez-vous prévu", titre: "Le patient a-t-il un rendez-vous ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", date: "Date du rendez-vous :", suivant: "sang" }, { texte: "Non", suivant: "sang" }] },
+    sang: { type: "question", court: "Prise de sang prévue", titre: "Le patient a-t-il une prise de sang de prévue ?", aide: "Pour documenter au dossier.",
+      options: [{ texte: "Oui", date: "Date de la prise de sang :", suivant: "trois_mois" }, { texte: "Non", suivant: "trois_mois" }] },
+    trois_mois: { type: "resultat", niveau: "ok", badge: "Prolongation", titre: "Faire une prolongation de 3 mois",
+      prolongation: "3 mois",
+      actions: ["Faire la prolongation de 3 mois", "Copier le résumé et le coller en 34 dans le dossier patient"] },
+    a_definir: A_DEFINIR
+  }
+};
+
+/* Arbres sur mesure ------------------------------------------------- */
+const ARBRES = {
+  infection_urinaire: {
+    depart: "sexe",
+    noeuds: {
+      sexe: { type: "question", titre: "Le patient est-il une femme ou un homme ?",
+        options: [
+          { texte: "Femme", suivant: "alarme" },
+          { texte: "Homme", suivant: "res_homme" }
+        ]},
+      alarme: { type: "question", titre: "La patiente présente-t-elle un de ces signes ?",
+        cases: true, aide: "Cocher le signe présent : le guide continue automatiquement.",
+        liste: ["Fièvre ou frissons", "Douleur au dos ou au flanc", "Nausées ou vomissements",
+                "Grossesse (ou possibilité)", "Infection urinaire dans les 30 derniers jours", "Moins de 14 ans"],
+        options: [
+          { texte: "Oui, au moins un signe", suivant: "res_alarme" },
+          { texte: "Non, aucun", suivant: "delai" }
+        ]},
+      delai: { type: "question",
+        titre: "La dernière infection urinaire diagnostiquée remonte-t-elle à moins de 5 ans ?",
+        aide: "Demander à la patiente ou vérifier le dossier.",
+        options: [
+          { texte: "Oui, moins de 5 ans", suivant: "res_pharmacien" },
+          { texte: "Non, plus de 5 ans", suivant: "res_infirmiere" },
+          { texte: "Jamais eu d'infection urinaire / ne sait pas", suivant: "res_infirmiere" }
+        ]},
+      res_pharmacien: { type: "resultat", niveau: "ok", badge: "Condition remplie – prise en charge par le pharmacien",
+        titre: "", priorite: true, surPlace: true, fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Si la patiente ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
+          { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier",
+              "Envoyer le formulaire Empego à la patiente si elle est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
+      res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – test urinaire avec l'infirmière",
+        titre: "", priorite: true, delaiAffiche: "le jour même (infirmière)", fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] },
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] } ] },
+      res_alarme: { type: "resultat", niveau: "stop", badge: "Signe d'alarme ou contre-indication", titre: "", priorite: true, fenetres: [
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Faire attendre la patiente sur place", "Le pharmacien décide de la suite"] },
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+              "Aviser le pharmacien immédiatement : il décide de la suite"] } ] },
+      res_homme: { ...RES_NON_PEC(), titre: "Infection urinaire chez l'homme : non prise en charge" }
+    }
+  }
+};
+
+function RES_NON_PEC(){
+  return { type: "resultat", niveau: "stop", badge: "Non prise en charge", sansEmpego: true, priorite: false,
+    titre: "Condition non prise en charge à la pharmacie",
+    actions: ["Référer le patient sur Clic Santé (liste des pharmacies qui offrent ce service) ou vers un médecin"] };
+}
+
+/* ===================== GÉNÉRATION DES PARCOURS ===================== */
+// Construit l'arbre de questions d'une condition à partir de ses colonnes.
+function construireArbre(cat, c){
+  const [nom, p, sp, o = {}] = c;
+  if (o.arbre) return ARBRES[o.arbre];
+  const n = {};
+  const fin = (cle, res) => { n[cle] = { type: "resultat", ...res }; return cle; };
+
+  const MAJ = o.maj || "Mettre à jour le dossier";
+  // empego: false -> ne s'applique pas ; texte -> formulation propre à la condition
+  const EMPEGO = o.empego === false ? null : (o.empego || "Envoyer le formulaire Empego au patient s'il est d'accord");
+  const sansEmp = o.empego === false;
+  const L = (...a) => a.filter(Boolean);
+  const MDF = "Le patient a-t-il un médecin de famille ? Si oui, l'ajouter au dossier. Sinon, cocher « Aucun MDF »";
+  const ajust = o.inf === "suivi"; // section Ajustement Rx
+
+  // Pas de rendez-vous avec le pharmacien : il fait un retour au patient.
+  // P1 (ou non précisée) : d'ici 24 heures. P2 : dans 1 à 2 jours. P3 : dans 3 à 5 jours.
+  const delaiRetour = p === "P3" ? "dans 3 à 5 jours" : p === "P2" ? "dans 1 à 2 jours" : "d'ici 24 heures";
+
+  // Patient pris en charge : 2 fenêtres côte à côte (sur place / au téléphone)
+  const surPlace = () => fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
+    surPlace: true, priorite: true, fenetres: [
+      { titre: "Patient sur place", sous: o.si === "mvl" ? "Conseil sur place par le pharmacien (MVL)" : "",
+        actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même") },
+      { titre: "Patient au téléphone", sous: "Prise en charge par le pharmacien",
+        actions: L(MAJ, EMPEGO, "Retour du pharmacien d'ici 24 heures") }
+    ] });
+  const PANIER = p === "P3" || p === "P2" ? "Mettre dans le panier bleu pâle dans la chute pour le lendemain" : null;
+  const rdvPharm = () => o.deuxFen
+    ? fin("r_retour", { niveau: "warn", badge: "Prise en charge par le pharmacien", titre: "", priorite: true, delaiAffiche: delaiRetour, fenetres: [
+        { titre: "Patient sur place", actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour " + delaiRetour, PANIER) },
+        { titre: "Patient au téléphone", actions: L(MAJ, EMPEGO, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
+    : fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour, sansEmpego: sansEmp,
+        actions: L(MAJ, EMPEGO, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour, PANIER) });
+  const rdvInf = () => fin("r_inf", { niveau: "warn", sansEmpego: sansEmp,
+    titre: o.titreInf || "Prendre un rendez-vous avec l'infirmière", priorite: true,
+    actions: L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — idéalement " + o.delai : ""), o.extra) });
+
+  // Résultat « non sur place » : infirmière ou pharmacien
+  const pasSurPlace = () => o.inf === "oui" ? rdvInf() : rdvPharm();
+
+  let depart;
+  if (ajust) {
+    // Ajustement Rx : urgent / Rx due -> sur place ; sinon suivi déjà en cours ? -> infirmière : pharmacien
+    const EMP_AJ = EMPEGO + " (formulaire d'ajustement)";
+    n.q_si = { type: "question", titre: EXCEPTIONS[o.si], options: [
+      { texte: "Oui", suivant: fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
+          surPlace: true, priorite: true, fenetres: [
+            { titre: "Patient sur place", actions: [MAJ, MDF, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
+            { titre: "Patient au téléphone", actions: [MAJ, MDF, EMPEGO, "Retour du pharmacien le jour même"] } ] }) },
+      { texte: "Non", suivant: "q_suivi" } ] };
+    n.q_suivi = { type: "question", titre: "Un suivi est-il déjà en cours avec la pharmacie (ex. prise de pression, glycémie) ?", options: [
+      { texte: "Oui, suivi en cours", suivant: fin("r_suivi", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
+          actions: [MAJ, MDF, EMP_AJ, "Aviser le patient que l'infirmière lui fera un retour " + delaiRetour, "Panier bleu foncé dans le bureau de l'infirmière"] }) },
+      { texte: "Non", suivant: fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
+          actions: [MAJ, MDF, EMP_AJ, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour] }) } ] };
+    depart = "q_si";
+  } else if (o.inf === "si_possible") {
+    n.q_inf = { type: "question", titre: "Un rendez-vous avec l'infirmière est-il possible ?",
+      options: [{ texte: "Oui", suivant: rdvInf() }, { texte: "Non", suivant: surPlace() }] };
+    depart = "q_inf";
+  } else if (o.si) {
+    n.q_si = { type: "question", titre: EXCEPTIONS[o.si],
+      options: [{ texte: "Oui", suivant: surPlace() }, { texte: "Non", suivant: pasSurPlace() }] };
+    depart = "q_si";
+  } else {
+    depart = sp === "O" ? surPlace() : pasSurPlace();
+  }
+
+  // Question d'exclusion (ex. vaginose : nouveau partenaire -> médecin)
+  if (o.exclusion) {
+    n.q_excl = { type: "question", titre: o.exclusion.question, aide: o.exclusion.aide,
+      options: [{ texte: "Oui", suivant: fin("r_excl", { niveau: "stop", titre: "", sansEmpego: true, priorite: false, ...o.exclusion.res }) },
+                { texte: "Non", suivant: depart }] };
+    depart = "q_excl";
+  }
+
+  // Question de confirmation (ex. cellulite liée à une piqûre d'insecte)
+  if (o.confirme) {
+    n.q_conf = { type: "question", titre: o.confirme,
+      options: [{ texte: "Oui", suivant: depart }, { texte: "Non", suivant: fin("r_npec",
+        o.refus ? { niveau: "stop", sansEmpego: true, priorite: false, ...o.refus } : RES_NON_PEC()) }] };
+    depart = "q_conf";
+  }
+
+  // Question d'urgence (ex. morsure de chat > 24 h)
+  if (o.urgence) {
+    n.q_urg = { type: "question", titre: o.urgence.question,
+      options: [
+        { texte: o.urgence.oui, suivant: fin("r_urg", { niveau: "stop", badge: "Urgence", sansEmpego: true, priorite: false,
+            titre: "Diriger le patient vers l'urgence",
+            actions: ["Expliquer au patient qu'il doit se rendre à l'urgence", "Aviser le pharmacien"] }) },
+        { texte: o.urgence.non, suivant: depart }
+      ]};
+    depart = "q_urg";
+  }
+
+  // Médecin de famille (Ajout Rx)
+  if (cat.pre === "mdf") {
+    n.q_mdf = { type: "question", titre: "Le patient a-t-il un médecin de famille ?",
+      options: [
+        { texte: "Oui", suivant: fin("r_fax", { niveau: "info", badge: "Patient avec MDF", titre: "",
+            priorite: true, delaiAffiche: delaiRetour,
+            actions: ["Mettre à jour le dossier",
+                      "Inscrire le nom du médecin de famille au dossier",
+                      "Envoyer le formulaire Empego au patient s'il est d'accord",
+                      "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente",
+                      "Le pharmacien enverra la demande par fax au médecin de famille (si cela s'applique)"] }) },
+        { texte: "Non (patient orphelin ou GAP)", suivant: fin("r_orph", { niveau: "warn", badge: "Patient orphelin ou GAP", titre: "",
+            priorite: true, delaiAffiche: delaiRetour,
+            actions: ["Mettre à jour le dossier",
+                      "Cocher « Aucun MDF » dans le complément",
+                      "Envoyer le formulaire Empego au patient s'il est d'accord",
+                      "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente"] }) }
+      ]};
+    depart = "q_mdf";
+  }
+  return { depart, noeuds: n };
+}
+
+/* ===================== AFFICHAGE ===================== */
+const app = document.getElementById("app");
+let vue = { ecran: "accueil" };
+
+function esc(s){ return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+// Petit panier de la couleur indiquée (rappel des paniers de la pharmacie)
+const panierSVG = c => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 26 L28 10 M44 26 L36 10" stroke="#5b6775" stroke-width="4" stroke-linecap="round"/><path d="M6 26h52l-6 28a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3z" fill="${c}" stroke="#123f8c" stroke-width="2.5"/><path d="M22 34v14M32 34v14M42 34v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`;
+const pb = p => `<span class="pbadge ${p || "NA"}">${p || "—"}</span>`;
+// Recherche : mots du quotidien -> conditions
+const MOTS_VIDES = new Set("de la le les du des d l un une a au aux et ou pour avec en j ai mon ma mes il elle a est sur dans qui".split(" "));
+const decoupe = s => norm(s).replace(/[^a-z0-9]+/g, " ").split(" ").filter(m => m && !MOTS_VIDES.has(m));
+const racine = m => m.length > 4 ? m.replace(/s$/, "") : m;
+const motsRecherche = s => decoupe(s).map(racine);
+const texteRecherche = (nom, cat) => {
+  const extra = MOTS_CLES.filter(([cle]) => norm(nom).includes(norm(cle))).map(([, m]) => m).join(" ");
+  return " " + decoupe(nom + " " + cat + " " + extra).join(" ") + " ";
+};
+const score = (mots, texte) => mots.filter(m => texte.includes(" " + m)).length;
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+function boutonCond(ci, i){
+  const c = CATEGORIES[ci].conds[i];
+  return `<button class="opt" data-c="${ci}:${i}"><span class="lbl">${esc(c[0])}</span>${pb(c[1])}</button>`;
+}
+function brancher(){
+  app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    const [ci, i] = b.dataset.c.split(":").map(Number); demarrer(ci, i);
+  });
+  app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => categorie(+b.dataset.cat));
+  app.querySelectorAll("[data-npec]").forEach(b => b.onclick = () => nonPec(b.dataset.npec));
+  const nl = document.getElementById("nonListee"); if (nl) nl.onclick = nonListee;
+}
+
+function choisirOnglet(nom){
+  document.getElementById("ongletPL").classList.toggle("actif", nom === "pl");
+  document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
+  document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
+}
+function quoiDeNeuf(){
+  choisirOnglet("");
+  vue = { ecran: "nouveautes" };
+  try { localStorage.setItem("pjc25_versionVue", VERSION); } catch (e) {}
+  document.getElementById("qdnPoint").hidden = true;
+  app.innerHTML = `<div class="card">
+      <h2>✨ Quoi de neuf ?</h2>
+      <p class="help">Les derniers changements du guide, du plus récent au plus ancien.</p>
+      ${NOUVEAUTES.map(b => `<h3 class="section">${esc(b.date)}</h3>
+        <ul class="actions">${b.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}
+      <div class="nav"><button class="btn primary" id="qdnRetour">← Retour au guide</button></div>
+    </div>`;
+  document.getElementById("qdnRetour").onclick = accueil;
+  window.scrollTo(0, 0);
+}
+
+function prolongation(){
+  choisirOnglet("prolong");
+  vue = { ecran: "parcours", onglet: "prolong", titre: "Prolongation", arbre: PROLONGATION, historique: [], courant: PROLONGATION.depart };
+  afficher();
+}
+
+function accueil(){
+  choisirOnglet("pl");
+  vue = { ecran: "accueil" };
+  app.innerHTML = `<div class="card">
+      <h2>Pourquoi le patient se présente-t-il ?</h2>
+      <input id="q" class="search" type="search" placeholder="🔍 Rechercher une condition (ex. zona, feu sauvage)" autocomplete="off">
+      <div id="resultats"></div>
+      <h3 class="section">⭐ Conditions fréquentes</h3>
+      <div class="options">${frequentes().map(([ci, i]) => boutonCond(ci, i)).join("")}</div>
+      <h3 class="section">Catégories</h3>
+      <div class="options">${CATEGORIES.map((c, i) =>
+        `<button class="opt" data-cat="${i}"><span class="lbl">${esc(c.nom)}<span class="small">${c.conds.length} condition${c.conds.length > 1 ? "s" : ""}</span></span></button>`).join("")}
+        <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button>
+      </div>
+      <h3 class="section">Conditions non prises en charge</h3>
+      <div class="options">${NON_PRISES_EN_CHARGE.map(t => `<button class="opt red" data-npec="${esc(t)}"><span class="lbl">${esc(t)}</span></button>`).join("")}</div>
+    </div>`;
+  brancher();
+  const q = document.getElementById("q"), r = document.getElementById("resultats");
+  q.oninput = () => {
+    derniereRecherche = q.value.trim();
+    const mots = motsRecherche(q.value);
+    if (!mots.length) { r.innerHTML = ""; return; }
+    // On garde les conditions qui contiennent TOUS les mots ; sinon, les plus proches.
+    const items = [];
+    CATEGORIES.forEach((cat, ci) => cat.conds.forEach((c, i) =>
+      items.push({ score: score(mots, texteRecherche(c[0], cat.nom)), html: boutonCond(ci, i) })));
+    NON_PRISES_EN_CHARGE.forEach(n => items.push({ score: score(mots, texteRecherche(n, "non prise en charge")),
+      html: `<button class="opt red" data-npec="${esc(n)}"><span class="lbl">${esc(n)}<span class="small">Non prise en charge</span></span></button>` }));
+    const max = Math.max(...items.map(x => x.score));
+    let h = "";
+    if (max === mots.length || (max > 0 && max >= mots.length - 1 && mots.length > 2))
+      h = items.filter(x => x.score === max).map(x => x.html).join("");
+    r.innerHTML = h ? `<div class="options" style="margin-top:10px">${h}</div>`
+      : `<p class="empty">Aucune condition trouvée. <button class="btn" id="nonListee">Conditions non listées</button></p>`;
+    brancher();
+  };
+}
+
+function categorie(ci){
+  vue = { ecran: "categorie", ci };
+  const cat = CATEGORIES[ci];
+  app.innerHTML = `<div class="card">
+      <div class="step">Catégorie</div>
+      <h2>${esc(cat.nom)}</h2>
+      ${cat.note ? `<div class="note">${cat.panier ? panierSVG(cat.panier) : '<span class="note-ico">⚠️</span>'}<div><div class="note-t">IMPORTANT</div>${esc(cat.note)}</div></div>` : ""}
+      <div class="options">${cat.conds.map((_, i) => boutonCond(ci, i)).join("")}
+        <button class="opt grey" id="nonListee"><span class="lbl">Conditions non listées</span></button></div>
+      <div class="nav"><button class="btn" id="retour">← Catégories</button></div>
+    </div>`;
+  brancher();
+  document.getElementById("retour").onclick = accueil;
+}
+
+// Conditions fréquentes : liste de départ, puis selon l'utilisation sur ce poste
+const FREQUENTES_DEPART = ["Infection urinaire", "Rhume", "Herpès labial", "Contraception orale d'urgence",
+                           "Conjonctivite bactérienne", "Nausées (si mal des transports"];
+const NB_FREQUENTES = 6;
+function lireCompteurs(){ try { return JSON.parse(localStorage.getItem("pjc25_compteurs") || "{}"); } catch (e) { return {}; } }
+function compter(nom){
+  const c = lireCompteurs(); c[nom] = (c[nom] || 0) + 1;
+  try { localStorage.setItem("pjc25_compteurs", JSON.stringify(c)); } catch (e) {}
+}
+function frequentes(){
+  const toutes = [];
+  CATEGORIES.forEach((cat, ci) => cat.conds.forEach((c, i) => toutes.push([ci, i, c[0]])));
+  const compteurs = lireCompteurs();
+  const rangDepart = nom => { const k = FREQUENTES_DEPART.findIndex(d => nom.startsWith(d)); return k < 0 ? 99 : k; };
+  return toutes
+    .filter(([, , nom]) => compteurs[nom] || rangDepart(nom) < 99)
+    .sort((a, b) => (compteurs[b[2]] || 0) - (compteurs[a[2]] || 0) || rangDepart(a[2]) - rangDepart(b[2]))
+    .slice(0, NB_FREQUENTES);
+}
+
+function demarrer(ci, i){
+  const cat = CATEGORIES[ci], c = cat.conds[i];
+  compter(c[0]);
+  const arbre = construireArbre(cat, c);
+  vue = { ecran: "parcours", ci, i, arbre, historique: [], courant: arbre.depart };
+  afficher();
+}
+
+function nonPec(nom){
+  vue = { ecran: "parcours", titre: nom, arbre: { noeuds: { r: RES_NON_PEC() } }, historique: [], courant: "r", retourAccueil: true };
+  afficher();
+}
+function nonListee(){
+  vue = { ecran: "parcours", titre: "Conditions non listées", historique: [], courant: "r", retourAccueil: true,
+    arbre: { noeuds: { r: { type: "resultat", niveau: "info", badge: "Conditions non listées",
+      titre: "Voir avec le pharmacien",
+      actions: ["Si la condition n'est pas dans la liste, référer au pharmacien", "En cas de doute, vérifier avec le pharmacien"] } } } };
+  afficher();
+}
+
+function afficher(){
+  const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
+  const titre = c ? c[0] : vue.titre;
+  const n = vue.arbre.noeuds[vue.courant];
+  const retourTxt = vue.historique.length ? "← Question précédente" : vue.onglet === "prolong" ? "" : (vue.retourAccueil ? "← Accueil" : "← " + CATEGORIES[vue.ci].nom);
+  const nav = `<div class="nav">
+      ${retourTxt ? `<button class="btn" id="retour">${esc(retourTxt)}</button>` : ""}
+      ${n.type === "resultat" ? '<button class="btn" id="copier">📋 Copier le résumé</button>' : ""}
+      <button class="btn${n.type === "resultat" ? " primary" : ""}" id="nouveau">✓ Terminé</button>
+    </div>`;
+
+  if (n.type === "question") {
+    app.innerHTML = `<div class="card">
+        <div class="step">${esc(titre)} · Question ${vue.historique.length + 1}</div>
+        <h2>${esc(n.titre)}</h2>
+        ${n.liste ? (n.cases
+          ? `<div class="cases">${n.liste.map(l => `<label><input type="checkbox"> <span>${esc(l)}</span></label>`).join("")}</div>`
+          : `<ul class="list">${n.liste.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`) : ""}
+        ${n.aide ? `<p class="help">${esc(n.aide)}</p>` : ""}
+        <div class="options">${n.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="lbl">${esc(o.texte)}</span></button>`).join("")}</div>
+        <div id="zoneDate" class="zone-date" hidden></div>
+        ${nav}
+      </div>`;
+    const repondre = (o, reponse) => {
+      vue.historique.push({ noeud: vue.courant, reponse });
+      vue.courant = o.suivant;
+      afficher();
+    };
+    app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const o = n.options[+b.dataset.k];
+      if (!o.date) return repondre(o, o.texte);
+      // Réponse avec date : on demande la date avant de continuer
+      const zone = document.getElementById("zoneDate");
+      zone.innerHTML = `<label for="champDate"><b>${esc(o.date)}</b></label>
+        <input type="date" id="champDate">
+        <div class="nav"><button class="btn primary" id="dateOk">Continuer</button>
+        <button class="btn" id="dateInconnue">Date inconnue</button></div>`;
+      zone.hidden = false;
+      const champ = document.getElementById("champDate"); champ.focus();
+      document.getElementById("dateOk").onclick = () => {
+        if (!champ.value) { champ.classList.add("erreur"); champ.focus(); return; }
+        repondre(o, o.texte + " – " + champ.value);
+      };
+      document.getElementById("dateInconnue").onclick = () => repondre(o, o.texte + " – date inconnue");
+    });
+    // Liste à cocher : dès qu'une case est cochée, le guide continue seul (réponse « Oui »)
+    if (n.cases) app.querySelectorAll(".cases input").forEach(cb => cb.onchange = () => {
+      if (!cb.checked) return;
+      const signe = cb.parentElement.textContent.trim();
+      setTimeout(() => {
+        vue.historique.push({ noeud: vue.courant, reponse: "Oui — " + signe });
+        vue.courant = n.options[0].suivant;
+        afficher();
+      }, 350);
+    });
+  } else {
+    // Patient vu sur place = toujours P1 (le jour même)
+    const p = n.surPlace ? "P1" : (c ? c[1] : null), o = c ? (c[3] || {}) : {};
+    let facts = "";
+    if (c) {
+      if (n.priorite !== false && (p || !o.delai)) facts += `<div><b>Priorité</b><span>${p ? pb(p) + " " + (n.delaiAffiche ? "Retour " + n.delaiAffiche : PRIORITES[p]) : (n.delaiAffiche ? "Retour " + n.delaiAffiche : "Non précisée")}</span></div>`;
+      if (o.delai) facts += `<div><b>Délai idéal</b><span>${esc(o.delai)}</span></div>`;
+      if (o.suivi) facts += `<div><b>Prochain suivi</b><span>${esc(o.suivi)}</span></div>`;
+    }
+    const recap = vue.historique.map(h => `<li>${esc(vue.arbre.noeuds[h.noeud].titre)} <strong>${esc(h.reponse)}</strong></li>`).join("");
+    app.innerHTML = `<div class="card result ${n.niveau}">
+        <div class="step">${esc(titre)}</div>
+        ${n.badge ? `<span class="badge${n.titre ? "" : " big"}">${esc(n.badge)}</span>` : ""}
+        ${n.titre ? `<h2>${esc(n.titre)}</h2>` : ""}
+        ${facts ? `<div class="facts">${facts}</div>` : ""}
+        ${n.fenetres ? `<p class="fen-intro">Selon la situation du patient :</p><div class="fenetres">${n.fenetres.map(f => `<div class="fen${/téléphone/.test(f.titre) ? " tel" : ""}"><h3>${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</h3><ul class="actions">${f.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</div>`
+          : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
+        ${recap ? `<div class="recap"><h4>Résumé des réponses</h4><ol>${recap}</ol></div>` : ""}
+        ${nav}
+      </div>`;
+  }
+  const btnRetour = document.getElementById("retour");
+  if (btnRetour) btnRetour.onclick = () => {
+    if (vue.historique.length) { vue.courant = vue.historique.pop().noeud; afficher(); }
+    else if (vue.retourAccueil) accueil();
+    else categorie(vue.ci);
+  };
+  document.getElementById("nouveau").onclick = vue.onglet === "prolong" ? prolongation : accueil;
+  const cp = document.getElementById("copier");
+  if (cp) cp.onclick = () => copierResume(cp, titre, n);
+  window.scrollTo(0, 0);
+}
+
+// Bouton « Copier le résumé » : texte prêt à coller dans Empego ou au dossier
+function texteResume(titre, n){
+  if (vue.onglet === "prolong") {
+    const d = new Date().toLocaleDateString("fr-CA");
+    const reponses = vue.historique.map(h => (vue.arbre.noeuds[h.noeud].court || vue.arbre.noeuds[h.noeud].titre) + " : " + h.reponse);
+    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ");
+  }
+  const lignes = [titre];
+  document.querySelectorAll(".facts > div").forEach(d =>
+    lignes.push(d.querySelector("b").textContent + " : " + d.querySelector("span").textContent.replace(/\s+/g, " ").trim()));
+  const orientation = [n.badge, n.titre].filter(Boolean).join(" – ")
+    || (n.actions || []).find(x => /retour|rendez-vous/i.test(x)) || "";
+  if (orientation) lignes.push("Orientation : " + orientation);
+  if (vue.historique.length) {
+    lignes.push("Réponses :");
+    vue.historique.forEach(h => lignes.push("- " + vue.arbre.noeuds[h.noeud].titre + " " + h.reponse));
+  }
+  return lignes.join("\n");
+}
+function copierResume(bouton, titre, n){
+  const texte = texteResume(titre, n);
+  const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier le résumé"; }, 2000); };
+  const secours = () => {
+    const t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; }
+    t.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours);
+  else secours();
+}
+
+// Bouton « Suggérer une amélioration » : formulaire Google prérempli selon l'écran affiché
+const FORMULAIRE = ""; // lien du formulaire Google de cette pharmacie (vide = bouton caché)
+const CHAMP_ECRAN = ""; // ex. "entry.123456789" (question « Écran du guide ») // question « Écran du guide »
+let derniereRecherche = "";
+if (!FORMULAIRE) document.getElementById("suggestion").style.display = "none";
+document.getElementById("suggestion").onclick = e => {
+  e.preventDefault();
+  let contexte = "";
+  if (vue.ecran === "parcours") {
+    const c = vue.ci !== undefined ? CATEGORIES[vue.ci].conds[vue.i] : null;
+    const n = vue.arbre.noeuds[vue.courant];
+    const titre = c ? c[0] : vue.titre;
+    contexte = n.type === "resultat" ? texteResume(titre, n) : titre + "\nQuestion : " + n.titre;
+  } else if (vue.ecran === "categorie") contexte = "Catégorie : " + CATEGORIES[vue.ci].nom;
+  else if (derniereRecherche) contexte = "Mot cherché : « " + derniereRecherche + " »";
+  const ecran = (contexte || "Accueil") + "\nVersion du " + VERSION;
+  const url = FORMULAIRE + "?usp=pp_url&" + CHAMP_ECRAN + "=" + encodeURIComponent(ecran);
+  const w = window.open(url, "_blank");
+  if (w) w.opener = null; else location.href = url;
+};
+
+document.getElementById("version").textContent = VERSION;
+document.getElementById("quoiDeNeuf").onclick = e => { e.preventDefault(); quoiDeNeuf(); };
+// Pastille « Nouveau » tant que ce poste n'a pas consulté la page pour cette version
+try { document.getElementById("qdnPoint").hidden = localStorage.getItem("pjc25_versionVue") === VERSION; } catch (e) {}
+
+// Hiéroglyphes décoratifs sur les côtés
+(() => {
+  const signes = "𓀀𓁐𓂀𓃒𓃠𓅓𓆣𓇋𓇳𓈖𓉐𓊃𓋹𓌳𓍯𓎛𓏏𓐍𓃭𓆓𓅱𓄿𓂋𓆑𓊪𓇯";
+  const liste = [...signes];
+  const colonne = n => Array.from({ length: n }, (_, i) => liste[(i * 7 + n) % liste.length]).join("");
+  document.querySelector(".hiero.gauche").textContent = colonne(80);
+  document.querySelector(".hiero.droite").textContent = colonne(81);
+})();
+
+// Hot-dog : afficher / cacher (choix gardé sur ce poste)
+(() => {
+  const hd = document.getElementById("hotdog"), btn = document.getElementById("hotdogBtn");
+  let cache = false;
+  // Caché par défaut : on l'affiche seulement si quelqu'un a appuyé sur le bouton
+  cache = true;
+  try { cache = localStorage.getItem("pjc25_hotdogCache") !== "0"; } catch (e) {}
+  const maj = () => { hd.classList.toggle("cache", cache); btn.textContent = cache ? "🌭🐪 Afficher le hot-dog et Bobby" : "🌭🐪 Cacher le hot-dog et Bobby"; };
+  btn.onclick = () => { cache = !cache; try { localStorage.setItem("pjc25_hotdogCache", cache ? "1" : "0"); } catch (e) {} maj(); };
+  maj();
+})();
+document.getElementById("homeBtn").onclick = accueil;
+document.getElementById("ongletPL").onclick = accueil;
+document.getElementById("ongletProlong").onclick = prolongation;
+accueil();
+
+// Application installable + hors ligne (ignoré si non supporté)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+}
+</script>
+</body>
+</html>
