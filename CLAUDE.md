@@ -4,6 +4,9 @@ Guide de triage pour les techniciens d'une pharmacie au Québec (projet de loi 6
 La personne qui demande les changements n'est pas développeuse : répondre en
 **français simple**, sans jargon technique, et expliquer ce qui change à l'écran.
 
+Site publié : https://badr9502.github.io/Guide-accueil-PJC25/
+Dépôt : https://github.com/Badr9502/Guide-accueil-PJC25
+
 ## Organisation
 - Tout le site est dans `index.html` (HTML + CSS + JavaScript, aucun outil de build).
 - Données à modifier, en haut du script :
@@ -27,7 +30,7 @@ La personne qui demande les changements n'est pas développeuse : répondre en
    (page « Quoi de neuf ? »), en mots simples pour les techniciens.
 4. Commit et push sur `main` : GitHub Pages republie le site en 1 à 2 minutes.
    Vérifier la fin du déploiement avec
-   `gh api repos/Badr9502/guilde-accueil-pjc25/actions/runs --jq '.workflow_runs[0].status'`.
+   `gh api repos/Badr9502/Guide-accueil-PJC25/actions/runs --jq '.workflow_runs[0].status'`.
 
 ## Habitudes
 - Ne pas inventer de critères cliniques : si une règle manque, demander.
