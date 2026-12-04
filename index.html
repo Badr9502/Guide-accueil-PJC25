@@ -153,7 +153,7 @@
 <div class="legend" id="legende">
   <span><span class="pbadge P1">P1</span> Le jour même</span>
   <span><span class="pbadge P2">P2</span> 1 à 2 jours</span>
-  <span><span class="pbadge P3">P3</span> 3 à 5 jours</span>
+  <span><span class="pbadge P3">P3</span> Mardi ou jeudi PM suivant</span>
 </div>
 <div class="hiero gauche" aria-hidden="true"></div>
 <div class="hiero droite" aria-hidden="true"></div>
@@ -223,9 +223,9 @@
      options :
        si    : exception qui fait passer le patient « sur place »
                (voir EXCEPTIONS plus bas)
-       inf   : "oui"   -> RDV avec l'infirmière
-               "suivi" -> RDV infirmière si un suivi est en cours
-               "si_possible" -> RDV infirmière, sinon sur place
+       refere: true -> référer à la PJC 272 ou à Clic Santé (pas d'infirmière ici)
+       mardiJeudi: true -> patient contacté le mardi ou le jeudi après-midi suivant
+       ajust : true -> section Ajustement Rx
        suivi : délai du prochain suivi
        delai : délai idéal (ex. voyage)
        darwin: (non utilisé pour le moment)
@@ -237,10 +237,16 @@ const VERSION = "4 décembre 2026";
 /* QUOI DE NEUF ? — ajouter les changements en haut de la liste à chaque mise à jour */
 const NOUVEAUTES = [
   { date: "4 décembre 2026", items: [
+    "Le formulaire Empego n'est plus mentionné.",
+    "Plus d'infirmière : au lieu de donner un rendez-vous avec l'infirmière, on réfère le patient à la PJC 272 ou à Clic Santé (streptocoque, irrigation de l'oreille, voyage, infection urinaire non admissible).",
+    "Ajustement Rx : c'est toujours le pharmacien qui fait le retour au patient.",
+    "Priorité P3 : aviser le patient qu'il sera contacté le mardi ou le jeudi après-midi suivant.",
+    "Santé voyage séparée en deux : voyage simple (Mexique, République dominicaine) = contacté le mardi ou jeudi après-midi suivant ; voyage complexe (autres destinations) = référer à la PJC 272 ou à Clic Santé.",
+    "Enseignement colonoscopie retiré.",
     "Première version du guide d'accueil pour notre pharmacie."
   ]}
 ];
-const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Dans 3 à 5 jours" };
+const PRIORITES = { P1: "Le jour même", P2: "Dans 1 à 2 jours", P3: "Mardi ou jeudi après-midi suivant" };
 
 const EXCEPTIONS = {
   rx_due: "La prescription (Rx) est-elle due aujourd'hui ?",
@@ -248,7 +254,7 @@ const EXCEPTIONS = {
   mvl: "Un conseil sur un médicament en vente libre (MVL) suffit-il au patient ?",
 };
 
-const AJUST = { si: "rx_due", inf: "suivi" };
+const AJUST = { si: "rx_due", ajust: true };
 
 const CATEGORIES = [
   { nom: "Ajout Rx ou substitution Rx non tolérée",
@@ -292,12 +298,10 @@ const CATEGORIES = [
       ["Constipation", "P1", "O"],
       ["Cytoprotection", "P2", "N"],
       ["Dyspepsie (brûlure d'estomac et reflux)", "P1", "O"],
-      ["Enseignement colonoscopie", "P3", "N", { inf: "si_possible", empego: false }],
       ["Hémorroïdes", "P1", "O"],
       ["Nausées / vomissements de grossesse", "P1", "O"],
       ["Nausées (si mal des transports : annexe II) / vomissements / diarrhées", "P1", "O"],
-      ["Oxyurose (vers)", "P1", "N", { maj: "Mettre à jour le dossier et le poids de tous les membres de la famille",
-        empego: "Envoyer le formulaire Empego au patient s'il est d'accord (à une seule personne)" }]
+      ["Oxyurose (vers)", "P1", "N", { maj: "Mettre à jour le dossier et le poids de tous les membres de la famille" }]
     ]},
   { nom: "Génital", conds: [
       ["ITSS (partenaire asymptomatique)", "P1", "N", { confirme: "Le patient est-il un partenaire asymptomatique (aucun symptôme) ?",
@@ -309,7 +313,7 @@ const CATEGORIES = [
         res: { badge: "Consulter un médecin", actions: ["Nouveau partenaire depuis moins de 3 à 6 mois : diriger la patiente vers un médecin"] } } }]
     ]},
   { nom: "Gorge", conds: [
-      ["Streptocoque groupe A (traitement et gestion de la douleur)", "P2", "N", { inf: "oui", titreInf: "Prendre un rendez-vous avec l'infirmière pour dépistage", rdvTexte: "Donner un rendez-vous avec l'infirmière et aviser des frais",
+      ["Streptocoque groupe A (traitement et gestion de la douleur)", "P2", "N", { refere: true, refTexte: "Référer le patient à la PJC 272 ou à Clic Santé pour le dépistage",
         extra: "Le pharmacien peut conseiller sur place pour la douleur (MVL)" }]
     ]},
   { nom: "Infection voies respiratoires supérieures", conds: [
@@ -324,7 +328,7 @@ const CATEGORIES = [
       ["Conjonctivite bactérienne", "P1", "O"]
     ]},
   { nom: "Oreille", conds: [
-      ["Irrigation de l'oreille", "P3", "N", { inf: "oui", empego: false }],
+      ["Irrigation de l'oreille", "P3", "N", { refere: true }],
       ["Otite externe (ex. otite du baigneur)", "P1", "O"]
     ]},
   { nom: "Peau", conds: [
@@ -353,10 +357,11 @@ const CATEGORIES = [
       ["Supplément vitaminique périnatal (ex. Materna)", "P3", "O"]
     ]},
   { nom: "Voyage", conds: [
-      ["Diarrhée du voyageur", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
-      ["Prophylaxie mal des montagnes", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
-      ["Prophylaxie paludisme (malaria)", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }],
-      ["Santé voyage complet", null, "N", { inf: "oui", delai: "4 semaines min. avant le départ" }]
+      ["Diarrhée du voyageur", null, "N", { refere: true, delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie mal des montagnes", null, "N", { refere: true, delai: "4 semaines min. avant le départ" }],
+      ["Prophylaxie paludisme (malaria)", null, "N", { refere: true, delai: "4 semaines min. avant le départ" }],
+      ["Santé voyage simple (Mexique, République dominicaine)", null, "N", { mardiJeudi: true, delai: "4 semaines min. avant le départ" }],
+      ["Santé voyage complexe (toute autre destination)", null, "N", { refere: true, delai: "4 semaines min. avant le départ" }]
     ]},
   { nom: "Autres", conds: [
       ["Pédiculose (poux)", "P1", "O"],
@@ -401,7 +406,6 @@ const MOTS_CLES = [
   ["Constipation", "selles dures, pas capable d'aller à la selle, laxatif"],
   ["Cytoprotection", "protection de l'estomac, anti-inflammatoire, ains, ulcère d'estomac"],
   ["Dyspepsie", "brûlures d'estomac, reflux, acidité, rgo, indigestion"],
-  ["colonoscopie", "coloscopie, préparation, purgatif, examen de l'intestin"],
   ["Hémorroïdes", "anus, fesses, saignement anal, démangeaisons anales"],
   ["de grossesse", "enceinte, mal de cœur, vomissements"],
   ["diarrhées", "gastro, mal de cœur, vomir, mal des transports, mal de mer, dramamine, mal de ventre"],
@@ -438,6 +442,8 @@ const MOTS_CLES = [
   ["mal des montagnes", "altitude, montagne"],
   ["paludisme", "malaria, moustiques, sud, afrique"],
   ["Santé voyage", "vaccins voyage, consultation voyage, vacances"],
+  ["voyage simple", "mexique, cancun, république dominicaine, punta cana, sud, tout inclus"],
+  ["voyage complexe", "afrique, asie, amérique du sud, inde, thaïlande, vaccins"],
   ["Pédiculose", "poux, lentes, cheveux, école"],
   ["valve", "dentiste, prothèse valvulaire, cœur, antibiotique avant le dentiste"],
   ["VIH", "sida, exposition, piqûre d'aiguille, aiguille, relation à risque"],
@@ -507,25 +513,21 @@ const ARBRES = {
         aide: "Demander à la patiente ou vérifier le dossier.",
         options: [
           { texte: "Oui, moins de 5 ans", suivant: "res_pharmacien" },
-          { texte: "Non, plus de 5 ans", suivant: "res_infirmiere" },
-          { texte: "Jamais eu d'infection urinaire / ne sait pas", suivant: "res_infirmiere" }
+          { texte: "Non, plus de 5 ans", suivant: "res_refere" },
+          { texte: "Jamais eu d'infection urinaire / ne sait pas", suivant: "res_refere" }
         ]},
       res_pharmacien: { type: "resultat", niveau: "ok", badge: "Condition remplie – prise en charge par le pharmacien",
         titre: "", priorite: true, surPlace: true, fenetres: [
-          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier",
               "Si la patiente ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
-          { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier",
-              "Envoyer le formulaire Empego à la patiente si elle est d'accord", "Retour du pharmacien d'ici 24 heures"] } ] },
-      res_infirmiere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – test urinaire avec l'infirmière",
-        titre: "", priorite: true, delaiAffiche: "le jour même (infirmière)", fenetres: [
-          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
-              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] },
-          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
-              "Aviser la patiente que l'infirmière lui fera un retour le jour même pour le test urinaire"] } ] },
+          { titre: "Patiente au téléphone", sous: "Prise en charge par le pharmacien", actions: ["Mettre à jour le dossier", "Retour du pharmacien d'ici 24 heures"] } ] },
+      res_refere: { type: "resultat", niveau: "warn", badge: "Condition non remplie – référer",
+        titre: "Référer la patiente à la PJC 272 ou à Clic Santé", priorite: false,
+        actions: ["Mettre à jour le dossier", "Référer la patiente à la PJC 272 ou à Clic Santé pour un test urinaire"] },
       res_alarme: { type: "resultat", niveau: "stop", badge: "Signe d'alarme ou contre-indication", titre: "", priorite: true, fenetres: [
-          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+          { titre: "Patiente sur place", actions: ["Mettre à jour le dossier",
               "Faire attendre la patiente sur place", "Le pharmacien décide de la suite"] },
-          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier", "Envoyer le formulaire Empego à la patiente si elle est d'accord",
+          { titre: "Patiente au téléphone", actions: ["Mettre à jour le dossier",
               "Aviser le pharmacien immédiatement : il décide de la suite"] } ] },
       res_homme: { ...RES_NON_PEC(), titre: "Infection urinaire chez l'homme : non prise en charge" }
     }
@@ -533,7 +535,7 @@ const ARBRES = {
 };
 
 function RES_NON_PEC(){
-  return { type: "resultat", niveau: "stop", badge: "Non prise en charge", sansEmpego: true, priorite: false,
+  return { type: "resultat", niveau: "stop", badge: "Non prise en charge", sansMaj: true, priorite: false,
     titre: "Condition non prise en charge à la pharmacie",
     actions: ["Référer le patient sur Clic Santé (liste des pharmacies qui offrent ce service) ou vers un médecin"] };
 }
@@ -547,59 +549,48 @@ function construireArbre(cat, c){
   const fin = (cle, res) => { n[cle] = { type: "resultat", ...res }; return cle; };
 
   const MAJ = o.maj || "Mettre à jour le dossier";
-  // empego: false -> ne s'applique pas ; texte -> formulation propre à la condition
-  const EMPEGO = o.empego === false ? null : (o.empego || "Envoyer le formulaire Empego au patient s'il est d'accord");
-  const sansEmp = o.empego === false;
   const L = (...a) => a.filter(Boolean);
   const MDF = "Le patient a-t-il un médecin de famille ? Si oui, l'ajouter au dossier. Sinon, cocher « Aucun MDF »";
-  const ajust = o.inf === "suivi"; // section Ajustement Rx
+  const ajust = o.ajust; // section Ajustement Rx
 
   // Pas de rendez-vous avec le pharmacien : il fait un retour au patient.
-  // P1 (ou non précisée) : d'ici 24 heures. P2 : dans 1 à 2 jours. P3 : dans 3 à 5 jours.
-  const delaiRetour = p === "P3" ? "dans 3 à 5 jours" : p === "P2" ? "dans 1 à 2 jours" : "d'ici 24 heures";
+  // P1 (ou non précisée) : d'ici 24 heures. P2 : dans 1 à 2 jours. P3 : le mardi ou le jeudi après-midi suivant.
+  const delaiRetour = p === "P3" || o.mardiJeudi ? "le mardi ou le jeudi après-midi suivant" : p === "P2" ? "dans 1 à 2 jours" : "d'ici 24 heures";
 
   // Patient pris en charge : 2 fenêtres côte à côte (sur place / au téléphone)
   const surPlace = () => fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
     surPlace: true, priorite: true, fenetres: [
       { titre: "Patient sur place", sous: o.si === "mvl" ? "Conseil sur place par le pharmacien (MVL)" : "",
-        actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même") },
+        actions: L(MAJ, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même") },
       { titre: "Patient au téléphone", sous: "Prise en charge par le pharmacien",
-        actions: L(MAJ, EMPEGO, "Retour du pharmacien d'ici 24 heures") }
+        actions: L(MAJ, "Retour du pharmacien d'ici 24 heures") }
     ] });
   const PANIER = p === "P3" || p === "P2" ? "Mettre dans le panier bleu pâle dans la chute pour le lendemain" : null;
   const rdvPharm = () => o.deuxFen
     ? fin("r_retour", { niveau: "warn", badge: "Prise en charge par le pharmacien", titre: "", priorite: true, delaiAffiche: delaiRetour, fenetres: [
-        { titre: "Patient sur place", actions: L(MAJ, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour " + delaiRetour, PANIER) },
-        { titre: "Patient au téléphone", actions: L(MAJ, EMPEGO, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
-    : fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour, sansEmpego: sansEmp,
-        actions: L(MAJ, EMPEGO, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour, PANIER) });
-  const rdvInf = () => fin("r_inf", { niveau: "warn", sansEmpego: sansEmp,
-    titre: o.titreInf || "Prendre un rendez-vous avec l'infirmière", priorite: true,
-    actions: L(MAJ, EMPEGO, (o.rdvTexte || "Donner un rendez-vous avec l'infirmière") + (o.delai ? " — idéalement " + o.delai : ""), o.extra) });
+        { titre: "Patient sur place", actions: L(MAJ, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour " + delaiRetour, PANIER) },
+        { titre: "Patient au téléphone", actions: L(MAJ, "Retour du pharmacien " + delaiRetour, PANIER) } ] })
+    : fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
+        actions: L(MAJ, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour, PANIER) });
+  // Pas d'infirmière à cette pharmacie : on réfère à la PJC 272 ou à Clic Santé
+  const referer = () => fin("r_ref", { niveau: "warn", badge: "Référer", priorite: false,
+    titre: "Référer le patient à la PJC 272 ou à Clic Santé",
+    actions: L(MAJ, (o.refTexte || "Référer le patient à la PJC 272 ou à Clic Santé") + (o.delai ? " — idéalement " + o.delai : ""), o.extra) });
 
-  // Résultat « non sur place » : infirmière ou pharmacien
-  const pasSurPlace = () => o.inf === "oui" ? rdvInf() : rdvPharm();
+  // Résultat « non sur place » : référer ou retour du pharmacien
+  const pasSurPlace = () => o.refere ? referer() : rdvPharm();
 
   let depart;
   if (ajust) {
-    // Ajustement Rx : urgent / Rx due -> sur place ; sinon suivi déjà en cours ? -> infirmière : pharmacien
-    const EMP_AJ = EMPEGO + " (formulaire d'ajustement)";
+    // Ajustement Rx : urgent / Rx due -> sur place ; sinon retour du pharmacien
     n.q_si = { type: "question", titre: EXCEPTIONS[o.si], options: [
       { texte: "Oui", suivant: fin("r_place", { niveau: "ok", badge: "Prise en charge par le pharmacien", titre: "",
           surPlace: true, priorite: true, fenetres: [
-            { titre: "Patient sur place", actions: [MAJ, MDF, EMPEGO, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
-            { titre: "Patient au téléphone", actions: [MAJ, MDF, EMPEGO, "Retour du pharmacien le jour même"] } ] }) },
-      { texte: "Non", suivant: "q_suivi" } ] };
-    n.q_suivi = { type: "question", titre: "Un suivi est-il déjà en cours avec la pharmacie (ex. prise de pression, glycémie) ?", options: [
-      { texte: "Oui, suivi en cours", suivant: fin("r_suivi", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
-          actions: [MAJ, MDF, EMP_AJ, "Aviser le patient que l'infirmière lui fera un retour " + delaiRetour, "Panier bleu foncé dans le bureau de l'infirmière"] }) },
+            { titre: "Patient sur place", actions: [MAJ, MDF, "Si le patient ne peut pas attendre : l'aviser que le pharmacien lui fera un retour le jour même"] },
+            { titre: "Patient au téléphone", actions: [MAJ, MDF, "Retour du pharmacien le jour même"] } ] }) },
       { texte: "Non", suivant: fin("r_retour", { niveau: "warn", titre: "", priorite: true, delaiAffiche: delaiRetour,
-          actions: [MAJ, MDF, EMP_AJ, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour] }) } ] };
+          actions: [MAJ, MDF, "Aviser le patient que le pharmacien lui fera un retour " + delaiRetour] }) } ] };
     depart = "q_si";
-  } else if (o.inf === "si_possible") {
-    n.q_inf = { type: "question", titre: "Un rendez-vous avec l'infirmière est-il possible ?",
-      options: [{ texte: "Oui", suivant: rdvInf() }, { texte: "Non", suivant: surPlace() }] };
-    depart = "q_inf";
   } else if (o.si) {
     n.q_si = { type: "question", titre: EXCEPTIONS[o.si],
       options: [{ texte: "Oui", suivant: surPlace() }, { texte: "Non", suivant: pasSurPlace() }] };
@@ -611,7 +602,7 @@ function construireArbre(cat, c){
   // Question d'exclusion (ex. vaginose : nouveau partenaire -> médecin)
   if (o.exclusion) {
     n.q_excl = { type: "question", titre: o.exclusion.question, aide: o.exclusion.aide,
-      options: [{ texte: "Oui", suivant: fin("r_excl", { niveau: "stop", titre: "", sansEmpego: true, priorite: false, ...o.exclusion.res }) },
+      options: [{ texte: "Oui", suivant: fin("r_excl", { niveau: "stop", titre: "", sansMaj: true, priorite: false, ...o.exclusion.res }) },
                 { texte: "Non", suivant: depart }] };
     depart = "q_excl";
   }
@@ -620,7 +611,7 @@ function construireArbre(cat, c){
   if (o.confirme) {
     n.q_conf = { type: "question", titre: o.confirme,
       options: [{ texte: "Oui", suivant: depart }, { texte: "Non", suivant: fin("r_npec",
-        o.refus ? { niveau: "stop", sansEmpego: true, priorite: false, ...o.refus } : RES_NON_PEC()) }] };
+        o.refus ? { niveau: "stop", sansMaj: true, priorite: false, ...o.refus } : RES_NON_PEC()) }] };
     depart = "q_conf";
   }
 
@@ -628,7 +619,7 @@ function construireArbre(cat, c){
   if (o.urgence) {
     n.q_urg = { type: "question", titre: o.urgence.question,
       options: [
-        { texte: o.urgence.oui, suivant: fin("r_urg", { niveau: "stop", badge: "Urgence", sansEmpego: true, priorite: false,
+        { texte: o.urgence.oui, suivant: fin("r_urg", { niveau: "stop", badge: "Urgence", sansMaj: true, priorite: false,
             titre: "Diriger le patient vers l'urgence",
             actions: ["Expliquer au patient qu'il doit se rendre à l'urgence", "Aviser le pharmacien"] }) },
         { texte: o.urgence.non, suivant: depart }
@@ -644,15 +635,13 @@ function construireArbre(cat, c){
             priorite: true, delaiAffiche: delaiRetour,
             actions: ["Mettre à jour le dossier",
                       "Inscrire le nom du médecin de famille au dossier",
-                      "Envoyer le formulaire Empego au patient s'il est d'accord",
-                      "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente",
+                      "Retour du pharmacien " + delaiRetour.replace(/^dans/, "d'ici") + ", à moins d'une condition urgente",
                       "Le pharmacien enverra la demande par fax au médecin de famille (si cela s'applique)"] }) },
         { texte: "Non (patient orphelin ou GAP)", suivant: fin("r_orph", { niveau: "warn", badge: "Patient orphelin ou GAP", titre: "",
             priorite: true, delaiAffiche: delaiRetour,
             actions: ["Mettre à jour le dossier",
                       "Cocher « Aucun MDF » dans le complément",
-                      "Envoyer le formulaire Empego au patient s'il est d'accord",
-                      "Retour du pharmacien " + delaiRetour.replace("dans", "d'ici") + ", à moins d'une condition urgente"] }) }
+                      "Retour du pharmacien " + delaiRetour.replace(/^dans/, "d'ici") + ", à moins d'une condition urgente"] }) }
       ]};
     depart = "q_mdf";
   }
@@ -884,7 +873,7 @@ function afficher(){
         ${n.titre ? `<h2>${esc(n.titre)}</h2>` : ""}
         ${facts ? `<div class="facts">${facts}</div>` : ""}
         ${n.fenetres ? `<p class="fen-intro">Selon la situation du patient :</p><div class="fenetres">${n.fenetres.map(f => `<div class="fen${/téléphone/.test(f.titre) ? " tel" : ""}"><h3>${/téléphone/.test(f.titre) ? "📞 " : "🧍 "}${esc(f.titre)}</h3><ul class="actions">${f.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`).join("")}</div>`
-          : `<ul class="actions">${(c && !n.sansEmpego && !n.actions.some(a => a.includes("Empego")) ? ["Mettre à jour le dossier", "Envoyer le formulaire Empego au patient s'il est d'accord", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
+          : `<ul class="actions">${(c && !n.sansMaj && !n.actions.some(a => a.includes("dossier")) ? ["Mettre à jour le dossier", ...n.actions] : n.actions).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`}
         ${recap ? `<div class="recap"><h4>Résumé des réponses</h4><ol>${recap}</ol></div>` : ""}
         ${nav}
       </div>`;
@@ -901,7 +890,7 @@ function afficher(){
   window.scrollTo(0, 0);
 }
 
-// Bouton « Copier le résumé » : texte prêt à coller dans Empego ou au dossier
+// Bouton « Copier le résumé » : texte prêt à coller au dossier
 function texteResume(titre, n){
   if (vue.onglet === "prolong") {
     const d = new Date().toLocaleDateString("fr-CA");
