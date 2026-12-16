@@ -1,0 +1,2 @@
+Bibliothèque tierce (licence MIT) :
+- qrcode-generator-2.0.4.js : qrcode-generator de Kazuhiko Arase (https://github.com/kazuhikoarase/qrcode-generator)

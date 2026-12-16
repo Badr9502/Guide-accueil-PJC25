@@ -108,6 +108,41 @@
     border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;text-decoration:none}
   .suggestion-btn:hover{background:var(--brand);color:#fff}
   .disclaimer{color:var(--muted);font-size:14px;margin:10px 14px 30px;text-align:center}
+  .doc{margin-top:20px;padding:16px;border:2px solid var(--info);border-radius:12px;background:#f3f7fd}
+  .doc h3{margin:0 0 10px;color:var(--info);font-size:19px}
+  .doc textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:2px solid #9aa5b1;border-radius:10px;resize:vertical;background:#fff}
+  .doc textarea:focus{outline:none;border-color:var(--info)}
+  .doc-interim{min-height:22px;color:var(--muted);font-style:italic;font-size:15px;margin-top:6px}
+  .doc .nav{margin-top:8px}
+  .prol-notes{margin-top:14px}
+  .astuces{margin-top:10px}
+  .astuces summary{cursor:pointer;font-weight:700;color:var(--info)}
+  .btn.enregistre{background:var(--stop);color:#fff;border-color:var(--stop);animation:clignote 1.2s ease-in-out infinite}
+  @keyframes clignote{50%{opacity:.7}}
+  .tel-zone{margin-top:12px;padding:14px;border:2px dashed var(--info);border-radius:12px;background:#fff;text-align:center}
+  .tel-zone[hidden]{display:none}
+  .tel-qr svg{width:220px;height:220px}
+  .tel-ok{font-weight:700;color:var(--ok)}
+  .tel-page{text-align:center;display:grid;gap:12px}
+  .tel-page textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:10px}
+  .tel-statut{font-weight:700;margin:0}
+  .tel-micro{width:170px;height:170px;margin:6px auto;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:56px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .tel-micro span{font-size:15px;font-weight:700;margin-top:4px}
+  .tel-micro:disabled{background:#9aa5b1}
+  .tel-micro.enregistre{background:var(--stop)}
+  .tel-page .actions{text-align:left}
+  .tel-page .mot{font:inherit;background:none;border:none;padding:1px 2px;margin:0;border-radius:5px;cursor:pointer;color:inherit;text-decoration:underline dotted #9aa5b1}
+  .tel-page .mot.choisi{background:#fff3c4;outline:2px solid var(--warn);text-decoration:none}
+  .panneau-corr{border:2px solid var(--warn);background:var(--warn-bg);border-radius:12px;padding:12px;margin:6px 0 10px;text-align:left;list-style:none}
+  .panneau-corr[hidden]{display:none}
+  .panneau-corr p{margin:0 0 8px}
+  .panneau-corr input{width:100%;font-size:17px;padding:10px;border:2px solid #9aa5b1;border-radius:10px;margin:8px 0}
+  .sugg{display:flex;flex-wrap:wrap;gap:6px}
+  .appris{text-align:left;margin-top:8px}
+  .appris summary{font-weight:700;cursor:pointer;color:var(--info)}
+  .btn.petit{padding:2px 8px;font-size:14px}
+  .tel-page .corr{font-size:14px;color:var(--info);margin-top:2px}
   /* Accueil en tuiles */
   .accueil h2{font-size:25px;margin:4px 0 14px}
   .recherche{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--brand);border-radius:16px;padding:12px 16px;box-shadow:0 4px 14px rgba(11,110,79,.12)}
@@ -207,6 +242,7 @@
 <nav class="onglets">
   <button type="button" id="ongletPL" class="onglet actif">Conditions PL 67</button>
   <button type="button" id="ongletProlong" class="onglet">Prolongation</button>
+  <button type="button" id="ongletPharm" class="onglet">Pharmacien</button>
 </nav>
 <div class="legend" id="legende">
   <span><span class="pbadge P1">P1</span> Le jour même</span>
@@ -682,6 +718,9 @@ function brancher(){
 function choisirOnglet(nom){
   document.getElementById("ongletPL").classList.toggle("actif", nom === "pl");
   document.getElementById("ongletProlong").classList.toggle("actif", nom === "prolong");
+  document.getElementById("ongletPharm").classList.toggle("actif", nom === "pharm");
+  arreterDictee();
+  fermerTelephone();
   document.getElementById("legende").style.display = nom === "pl" ? "" : "none";
 }
 function quoiDeNeuf(){
@@ -697,6 +736,68 @@ function quoiDeNeuf(){
       <div class="nav"><button class="btn primary" id="qdnRetour">← Retour au guide</button></div>
     </div>`;
   document.getElementById("qdnRetour").onclick = accueil;
+  window.scrollTo(0, 0);
+}
+
+/* ONGLET PHARMACIEN : prise de notes par téléphone (dictée via code QR) */
+function pharmacien(){
+  choisirOnglet("pharm");
+  priseDeNotes();
+}
+
+function priseDeNotes(){
+  vue = { ecran: "pharmacien", titre: "Prise de notes par téléphone" };
+  app.innerHTML = `<div class="card">
+      <div class="step">Pharmacien</div>
+      <h2>📱 Prise de notes par téléphone</h2>
+      <p class="help">Appuyez sur « 📱 Dicter avec mon téléphone », scannez le code QR et parlez :
+      le texte s'écrit ici. Copiez-le ensuite dans le dossier patient.</p>
+
+      <div class="doc">
+        <h3>📝 Notes</h3>
+        <textarea id="docTexte" rows="9" placeholder="Les notes dictées avec le téléphone s'écrivent ici. On peut aussi écrire au clavier."></textarea>
+        <div id="docInterim" class="doc-interim"></div>
+        <div id="telZone" class="tel-zone" hidden></div>
+        <div class="nav">
+          <button class="btn" id="docTel">📱 Dicter avec mon téléphone</button>
+          <button class="btn" id="docOrganiser">🧩 Réorganiser</button>
+          <button class="btn" id="docOriginal" hidden>↩ Texte original</button>
+          <button class="btn primary" id="docCopier">📋 Copier les notes</button>
+          <button class="btn" id="docEffacer">🗑 Effacer</button>
+        </div>
+        <details class="astuces"><summary>🧩 Réorganiser : comment ça marche</summary>
+          <p class="help">« Réorganiser » range chaque phrase dans une section : Motif, Symptômes, Antécédents et allergies,
+          Médicaments, Évaluation, Conseils donnés, Plan et suivi (ou Autres). On peut corriger le résultat avant de copier.</p>
+          <p class="help">Pour choisir la section en parlant, dites par exemple <b>« section conseils »</b> : tout ce qui suit va dans
+          Conseils, jusqu'à la prochaine commande. Commandes : section motif, symptômes, antécédents (ou allergies),
+          médicaments, évaluation, conseils, plan (ou suivi), autres.</p>
+        </details>
+        <p class="help" id="docInfo">Les notes ne sont pas enregistrées dans le guide : elles s'effacent en quittant la page. Pensez à les copier.</p>
+      </div>
+    </div>`;
+  const zone = document.getElementById("docTexte");
+  document.getElementById("docTel").onclick = demarrerTelephone;
+  document.getElementById("docEffacer").onclick = () => { zone.value = ""; texteOriginal = null; document.getElementById("docOriginal").hidden = true; zone.focus(); };
+  // Réorganiser en sections (local, sans IA) ; « Texte original » revient au texte d'avant
+  let texteOriginal = null;
+  document.getElementById("docOrganiser").onclick = () => {
+    if (!zone.value.trim()) { zone.focus(); return; }
+    if (texteOriginal === null) texteOriginal = zone.value;
+    zone.value = reorganiserNotes(zone.value);
+    document.getElementById("docOriginal").hidden = false;
+  };
+  document.getElementById("docOriginal").onclick = () => {
+    if (texteOriginal !== null) zone.value = texteOriginal;
+    texteOriginal = null; document.getElementById("docOriginal").hidden = true;
+  };
+  document.getElementById("docCopier").onclick = () => {
+    const bouton = document.getElementById("docCopier");
+    const texte = zone.value.trim();
+    if (!texte) { zone.focus(); return; }
+    const ok = () => { bouton.textContent = "✓ Copié !"; setTimeout(() => { bouton.textContent = "📋 Copier les notes"; }, 2000); };
+    const secours = () => { zone.select(); try { document.execCommand("copy"); ok(); } catch (e) { bouton.textContent = "Copie impossible"; } };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texte).then(ok, secours); else secours();
+  };
   window.scrollTo(0, 0);
 }
 
@@ -923,6 +1024,8 @@ function afficher(){
           ${n.fenetres.map((f, k) => `<div class="sit-panneau" data-panneau="${k}"${k ? " hidden" : ""}>${listeEtapes(f.actions)}</div>`).join("")}`
           : listeEtapes(etapes)}
         ${recap ? `<details class="recap"><summary>Résumé des réponses (${vue.historique.length})</summary><ol>${recap}</ol></details>` : ""}
+        ${vue.onglet === "prolong" ? `<div class="doc prol-notes"><h3>📝 Notes</h3>
+          <textarea id="prolNotes" rows="4" placeholder="Ajouter des notes (facultatif) : elles seront incluses dans « Copier »."></textarea></div>` : ""}
         <div class="barre-actions">${nav}</div>
       </div>`;
     app.querySelectorAll("[data-sit]").forEach(b => b.onclick = () => {
@@ -942,12 +1045,17 @@ function afficher(){
   window.scrollTo(0, 0);
 }
 
+</script>
+<script src="dictee.js"></script>
+<script>
 // Bouton « Copier le résumé » : texte prêt à coller au dossier
 function texteResume(titre, n){
   if (vue.onglet === "prolong") {
     const d = new Date().toLocaleDateString("fr-CA");
     const reponses = vue.historique.map(h => (vue.arbre.noeuds[h.noeud].court || vue.arbre.noeuds[h.noeud].titre) + " : " + h.reponse);
-    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ");
+    const notes = (document.getElementById("prolNotes")?.value || "").trim();
+    return (n.prolongation ? "Prolongation de " + n.prolongation : "Prolongation – " + n.titre) + " (" + d + ")\n" + reponses.join(" · ")
+      + (notes ? "\nNotes : " + notes : "");
   }
   const lignes = [titre];
   document.querySelectorAll(".facts > div").forEach(d =>
@@ -1002,7 +1110,11 @@ try { document.getElementById("qdnPoint").hidden = localStorage.getItem("pjc25_v
 document.getElementById("homeBtn").onclick = accueil;
 document.getElementById("ongletPL").onclick = accueil;
 document.getElementById("ongletProlong").onclick = prolongation;
-accueil();
+document.getElementById("ongletPharm").onclick = pharmacien;
+// Lien d'un code QR ouvert sur le guide : page de dictée du téléphone
+const TEL_ID = new URLSearchParams(location.search).get("tel");
+const TEL_CLE = location.hash.slice(1);
+if (TEL_ID && /^gac-[a-z0-9]{24}$/.test(TEL_ID) && /^[A-Za-z0-9_-]{43}$/.test(TEL_CLE)) modeTelephone(TEL_ID, TEL_CLE); else accueil();
 
 // Application installable + hors ligne (ignoré si non supporté)
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

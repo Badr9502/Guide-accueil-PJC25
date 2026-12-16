@@ -19,7 +19,12 @@ Dépôt : https://github.com/Badr9502/Guide-accueil-PJC25
   - `PROLONGATION` : questionnaire de l'onglet Prolongation.
   - `FREQUENTES_DEPART` : conditions fréquentes affichées au départ.
   - `FORMULAIRE` / `CHAMP_ECRAN` : formulaire Google des suggestions (vide = bouton caché).
-- `sw.js` : fonctionnement hors ligne. Les clés `localStorage` et le cache sont
+- `dictee.js` : dictée par téléphone (code QR, relais ntfy.sh chiffré), correcteur de noms de
+  médicaments (`ENTENDUS`, `MOLECULES`, `MOTS_COURANTS`) et réorganiseur de notes. Utilisé par
+  `index.html` (onglet Pharmacien) et par `telephone.html` (page ouverte par le code QR).
+  `lib/qrcode-generator-2.0.4.js` : bibliothèque du code QR (MIT, ne pas modifier).
+  Reprise du guide d'origine `Badr9502/guide-accueil-pharmacie` (garder les données propres à PJC25).
+- `sw.js` : fonctionnement hors ligne (n'intercepte jamais les autres domaines, ex. le relais). Les clés `localStorage` et le cache sont
   préfixés `pjc25_` / `pjc25-`, car un autre guide existe sur le même domaine github.io.
 
 ## À chaque changement
